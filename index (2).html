@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dimensionamento Fácil</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-gray-50 font-sans text-gray-800 min-h-screen flex flex-col">
+
+    <header class="bg-teal-600 text-white shadow-md p-4 text-center">
+        <h1 class="text-2xl font-bold tracking-wide"><i class="fa-solid fa-users-gear mr-2"></i>Dimensionamento Fácil</h1>
+        <p class="text-xs text-teal-100 mt-1">Divisão justa e sem drama para a sua equipe</p>
+    </header>
+
+    <nav class="flex justify-center bg-white border-b border-gray-200">
+        <button onclick="switchTab('equitativa')" id="btn-equitativa" class="w-1/2 py-3 text-center font-semibold text-teal-600 border-b-2 border-teal-600 focus:outline-none transition-colors">
+            <i class="fa-solid fa-scale-balanced mr-2"></i>Divisão Igualitária
+        </button>
+        <button onclick="switchTab('complexidade')" id="btn-complexidade" class="w-1/2 py-3 text-center font-semibold text-gray-500 border-b-2 border-transparent hover:text-teal-600 focus:outline-none transition-colors">
+            <i class="fa-solid fa-stethoscopes mr-2"></i>Por Complexidade (COFEN)
+        </button>
+    </nav>
+
+    <main class="flex-grow p-4 max-w-4xl mx-auto w-full">
+
+        <section id="tab-equitativa" class="block space-y-6 animate-fade-in">
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+                <h2 class="text-lg font-bold text-gray-700 mb-4"><i class="fa-solid fa-calculator text-teal-500 mr-2"></i>Divisão por Número de Leitos</h2>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-600 mb-1">Total de Pacientes/Leitos Ativos</label>
+                        <input type="number" id="eq-pacientes" min="1" placeholder="Ex: 24" class="w-full p-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-600 mb-1">Colaboradores no Plantão</label>
+                        <input type="number" id="eq-Plantao" min="1" placeholder="Ex: 5" class="w-full p-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:outline-none">
+                    </div>
+                </div>
+
+                <button onclick="calcularDivisaoEquitativa()" class="w-full mt-5 bg-teal-600 hover:bg-teal-700 text-white font-bold py-3 px-4 rounded-lg transition-colors cursor-pointer shadow-md">
+                    Distribuir Leitos
+                </button>
+            </div>
+
+            <div id="resultado-equitativa" class="hidden bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+                <h3 class="text-md font-bold text-gray-700 mb-3"><i class="fa-solid fa-clipboard-list text-teal-500 mr-2"></i>Escala Sugerida</h3>
+                <div id="lista-equitativa" class="divide-y divide-gray-100"></div>
+            </div>
+        </section>
+
+        <section id="tab-complexidade" class="hidden space-y-6">
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-lg font-bold text-gray-700"><i class="fa-solid fa-layer-group text-teal-500 mr-2"></i>Carga de Trabalho por Grau de Dependência</h2>
+                    <span class="text-xs bg-teal-50 text-teal-700 px-2 py-1 rounded font-medium border border-teal-200">Res. COFEN 543/17</span>
+                </div>
+                
+                <p class="text-xs text-gray-500 mb-4">Insira o número de pacientes em cada perfil de cuidado para balancear os pesos da escala de forma justa:</p>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="bg-green-50 p-3 rounded-lg border border-green-100">
+                        <label class="block text-xs font-bold text-green-800 uppercase tracking-wider">Cuidados Mínimos (Peso 1)</label>
+                        <input type="number" id="comp-minimo" min="0" value="0" class="w-full mt-1 p-2 bg-white border border-green-200 rounded focus:outline-none focus:ring-2 focus:ring-green-400">
+                    </div>
+                    <div class="bg-blue-50 p-3 rounded-lg border border-blue-100">
+                        <label class="block text-xs font-bold text-blue-800 uppercase tracking-wider">Cuidados Intermediários (Peso 2)</label>
+                        <input type="number" id="comp-intermediario" min="0" value="0" class="w-full mt-1 p-2 bg-white border border-blue-200 rounded focus:outline-none focus:ring-2 focus:ring-blue-400">
+                    </div>
+                    <div class="bg-amber-50 p-3 rounded-lg border border-amber-100">
+                        <label class="block text-xs font-bold text-amber-800 uppercase tracking-wider">Alta Dependência / Semiintensivo (Peso 3)</label>
+                        <input type="number" id="comp-alta" min="0" value="0" class="w-full mt-1 p-2 bg-white border border-amber-200 rounded focus:outline-none focus:ring-2 focus:ring-amber-400">
+                    </div>
+                    <div class="bg-red-50 p-3 rounded-lg border border-red-100">
+                        <label class="block text-xs font-bold text-red-800 uppercase tracking-wider">Cuidados Intensivos (Peso 4)</label>
+                        <input type="number" id="comp-intensivo" min="0" value="0" class="w-full mt-1 p-2 bg-white border border-red-200 rounded focus:outline-none focus:ring-2 focus:ring-red-400">
+                    </div>
+                </div>
+
+                <div class="mt-5 border-t border-gray-100 pt-4">
+                    <label class="block text-sm font-medium text-gray-600 mb-1">Quantidade de Técnicos/Enfermeiros no Plantão</label>
+                    <input type="number" id="comp-equipe" min="1" placeholder="Ex: 4" class="w-full p-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:outline-none">
+                </div>
+
+                <button onclick="calcularDivisaoComplexidade()" class="w-full mt-5 bg-teal-600 hover:bg-teal-700 text-white font-bold py-3 px-4 rounded-lg transition-colors cursor-pointer shadow-md">
+                    Balancear Escala por Peso
+                </button>
+            </div>
+
+            <div id="resultado-complexidade" class="hidden bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+                <h3 class="text-md font-bold text-gray-700 mb-3"><i class="fa-solid fa-chart-pie text-teal-500 mr-2"></i>Distribuição por Pontuação de Complexidade</h3>
+                <div id="lista-complexidade" class="space-y-3"></div>
+            </div>
+        </section>
+
+    </main>
+
+    <section class="bg-gradient-to-r from-teal-500 to-emerald-600 text-white p-6 text-center shadow-inner mt-8">
+        <div class="max-w-2xl mx-auto">
+            <h3 class="text-lg font-bold"><i class="fa-solid fa-mug-hot mr-2 text-amber-300 animate-bounce"></i>Evite o "Ranço" do Plantão!</h3>
+            <p class="text-sm text-teal-50 mt-1 max-w-lg mx-auto">
+                O app calculou tudo certinho e salvou a paz da equipe? Que tal pagar um cafézinho (ou um energético gelado) pro desenvolvedor manter os neurônios funcionando? ☕⚡
+            </p>
+            <button onclick="abrirModalDoacao()" class="mt-4 inline-flex items-center bg-white text-teal-700 font-bold px-5 py-2.5 rounded-full shadow hover:bg-teal-50 transition-transform active:scale-95 cursor-pointer text-sm">
+                <i class="fa-solid fa-heart text-red-500 mr-2"></i>Contribuir com a Paz de Espírito
+            </button>
+        </div>
+    </section>
+
+    <footer class="bg-gray-800 text-gray-400 text-xs py-4 text-center border-t border-gray-700">
+        <p>© 2026 Dimensionamento Fácil. Desenvolvido para heróis de plantão.</p>
+    </footer>
+
+    <div id="modal-doacao" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-6 text-center relative shadow-2xl border border-gray-100">
+            <button onclick="fecharModalDoacao()" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600 text-xl cursor-pointer">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <div class="w-16 h-16 bg-amber-100 text-amber-600 rounded-full flex items-center justify-center text-3xl mx-auto mb-4">
+                <i class="fa-solid fa-comment-dollar"></i>
+            </div>
+            <h4 class="text-xl font-bold text-gray-800">Operação Salve o Plantão</h4>
+            <p class="text-sm text-gray-600 mt-2">
+                Sua doação voluntária apoia melhorias contínuas no app. Pix de qualquer valor é muito bem-vindo!
+            </p>
+            <div class="my-5 p-4 bg-gray-50 rounded-xl border-2 border-dashed border-gray-200">
+                <div class="font-mono text-xs text-gray-500 break-all select-all p-2 bg-white rounded border border-gray-200" id="pix-chave">
+                    suachavepixaqui@exemplo.com.br
+                </div>
+                <span class="text-[10px] text-teal-600 font-semibold block mt-1"><i class="fa-solid fa-copy mr-1"></i>Clique acima para copiar a chave Pix</span>
+            </div>
+            <button onclick="fecharModalDoacao()" class="w-full bg-gray-800 hover:bg-gray-900 text-white font-medium py-2 rounded-lg transition-colors cursor-pointer">
+                Fechar e Voltar ao Trabalho
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Alternar abas de navegação
+        function switchTab(tab) {
+            const tabEq = document.getElementById('tab-equitativa');
+            const tabComp = document.getElementById('tab-complexidade');
+            const btnEq = document.getElementById('btn-equitativa');
+            const btnComp = document.getElementById('btn-complexidade');
+
+            if (tab === 'equitativa') {
+                tabEq.classList.remove('hidden');
+                tabComp.classList.add('hidden');
+                btnEq.className = "w-1/2 py-3 text-center font-semibold text-teal-600 border-b-2 border-teal-600 focus:outline-none transition-colors";
+                btnComp.className = "w-1/2 py-3 text-center font-semibold text-gray-500 border-b-2 border-transparent hover:text-teal-600 focus:outline-none transition-colors";
+            } else {
+                tabEq.classList.add('hidden');
+                tabComp.classList.remove('hidden');
+                btnEq.className = "w-1/2 py-3 text-center font-semibold text-gray-500 border-b-2 border-transparent hover:text-teal-600 focus:outline-none transition-colors";
+                btnComp.className = "w-1/2 py-3 text-center font-semibold text-teal-600 border-b-2 border-teal-600 focus:outline-none transition-colors";
+            }
+        }
+
+        // Lógica de Divisão Equitativa Pura
+        function calcularDivisaoEquitativa() {
+            const pacientes = parseInt(document.getElementById('eq-pacientes').value);
+            const profissionais = parseInt(document.getElementById('eq-Plantao').value);
+            
+            if (!pacientes || !profissionais || pacientes < 1 || profissionais < 1) {
+                alert("Por favor, insira valores válidos maiores do que zero.");
+                return;
+            }
+
+            const base = Math.floor(pacientes / profissionais);
+            const resto = pacientes % profissionais;
+
+            const resultadoDiv = document.getElementById('resultado-equitativa');
+            const lista = document.getElementById('lista-equitativa');
+            lista.innerHTML = '';
+
+            for (let i = 1; i <= profissionais; i++) {
+                // Distribui o resto uniformemente entre os primeiros profissionais
+                const qtdPacientes = i <= resto ? base + 1 : base;
+                
+                const item = document.createElement('div');
+                item.className = "py-3 flex justify-between items-center";
+                item.innerHTML = `
+                    <span class="font-medium text-gray-700"><i class="fa-solid fa-user-nurse text-teal-500 mr-2"></i>Colaborador ${i}</span>
+                    <span class="bg-teal-100 text-teal-800 text-sm font-semibold px-3 py-1 rounded-full">${qtdPacientes} pacientes</span>
+                `;
+                lista.appendChild(item);
+            }
+
+            resultadoDiv.classList.remove('hidden');
+        }
+
+        // Lógica de Divisão baseada em Complexidade com pesos
+        function calcularDivisaoComplexidade() {
+            const min = parseInt(document.getElementById('comp-minimo').value) || 0;
+            const inter = parseInt(document.getElementById('comp-intermediario').value) || 0;
+            const alta = parseInt(document.getElementById('comp-alta').value) || 0;
+            const intensivo = parseInt(document.getElementById('comp-intensivo').value) || 0;
+            const equipe = parseInt(document.getElementById('comp-equipe').value);
+
+            if (!equipe || equipe < 1) {
+                alert("Insira a quantidade de colaboradores escalados.");
+                return;
+            }
+
+            // Atribuição de pesos baseados na carga de complexidade
+            const totalPontos = (min * 1) + (inter * 2) + (alta * 3) + (intensivo * 4);
+
+            if (totalPontos === 0) {
+                alert("Adicione pelo menos 1 paciente em algum perfil de complexidade.");
+                return;
+            }
+
+            // Criar array de objetos representando cada paciente
+            let poolPacientes = [];
+            for (let i = 0; i < min; i++) poolPacientes.push({ tipo: 'Mínimo', peso: 1, cor: 'bg-green-100 text-green-800' });
+            for (let i = 0; i < inter; i++) poolPacientes.push({ tipo: 'Intermediário', peso: 2, cor: 'bg-blue-100 text-blue-800' });
+            for (let i = 0; i < alta; i++) poolPacientes.push({ tipo: 'Alta Dependência', peso: 3, cor: 'bg-amber-100 text-amber-800' });
+            for (let i = 0; i < intensivo; i++) poolPacientes.push({ tipo: 'Intensivo', peso: 4, cor: 'bg-red-100 text-red-800' });
+
+            // Ordena decrescente pelo peso para garantir uma distribuição mais justa usando a técnica "Largest Remainder"
+            poolPacientes.sort((a, b) => b.peso - a.peso);
+
+            // Inicializar colaboradores com peso acumulado zero e lista de leitos vazia
+            let distribuicao = Array.from({ length: equipe }, (_, i) => ({ id: i + 1, carga: 0, pacientes: [] }));
+
+            // Distribuição greedy (atribui o paciente mais pesado para quem tiver menos carga acumulada)
+            poolPacientes.forEach(paciente => {
+                distribuicao.sort((a, b) => a.carga - b.carga);
+                distribuicao[0].pacientes.push(paciente);
+                distribuicao[0].carga += paciente.peso;
+            });
+
+            // Ordena de volta por ID do colaborador para exibição limpa
+            distribuicao.sort((a, b) => a.id - b.id);
+
+            const resultadoDiv = document.getElementById('resultado-complexidade');
+            const lista = document.getElementById('lista-complexidade');
+            lista.innerHTML = '';
+
+            distribuicao.forEach(colab => {
+                // Agrupar strings dos tipos de pacientes pro visual ficar limpo
+                const contagemTipos = colab.pacientes.reduce((acc, p) => {
+                    acc[p.tipo] = (acc[p.tipo] || 0) + 1;
+                    return acc;
+                }, {});
+
+                let detalheBadges = '';
+                for (const [tipo, qtd] of Object.entries(contagemTipos)) {
+                    let corBadge = 'bg-gray-100';
+                    if(tipo === 'Mínimo') corBadge = 'bg-green-100 text-green-800 border-green-200';
+                    if(tipo === 'Intermediário') corBadge = 'bg-blue-100 text-blue-800 border-blue-200';
+                    if(tipo === 'Alta Dependência') corBadge = 'bg-amber-100 text-amber-800 border-amber-200';
+                    if(tipo === 'Intensivo') corBadge = 'bg-red-100 text-red-800 border-red-200';
+                    
+                    detalheBadges += `<span class="text-xs font-medium px-2 py-0.5 rounded border ${corBadge}">${qtd} ${tipo}</span> `;
+                }
+
+                const item = document.createElement('div');
+                item.className = "p-4 bg-gray-50 rounded-xl border border-gray-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2";
+                item.innerHTML = `
+                    <div>
+                        <div class="font-bold text-gray-700 mb-1"><i class="fa-solid fa-user-nurse text-teal-600 mr-2"></i>Profissional ${colab.id}</div>
+                        <div class="flex flex-wrap gap-1">${detalheBadges || '<span class="text-xs text-gray-400">Nenhum leito atribuído</span>'}</div>
+                    </div>
+                    <div class="text-right">
+                        <span class="text-xs font-semibold text-gray-500 block">Índice de Carga</span>
+                        <span class="text-sm font-black text-teal-700 bg-teal-50 border border-teal-200 px-2.5 py-1 rounded-md inline-block mt-0.5">${colab.carga} pts</span>
+                    </div>
+                `;
+                lista.appendChild(item);
+            });
+
+            resultadoDiv.classList.remove('hidden');
+        }
+
+        // Modal para doações eletivas
+        function abrirModalDoacao() {
+            document.getElementById('modal-doacao').classList.remove('hidden');
+        }
+
+        function fecharModalDoacao() {
+            document.getElementById('modal-doacao').classList.add('hidden');
+        }
+    </script>
+</body>
+</html>
